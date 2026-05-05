@@ -4,68 +4,71 @@
 
 let ALL_APPOINTMENTS = [];
 
-async function loadAppointments(filterStatus = 'all') {
-  const el = document.getElementById('apptTable');
+async function loadAppointments(filterStatus) {
+  // Use apptTableFull for the full appointments page, apptTableOverview for overview
+  const isOverview = !filterStatus && document.getElementById('page-overview').classList.contains('active');
+  const elId = isOverview ? 'apptTableOverview' : 'apptTableFull';
+  const el = document.getElementById(elId);
   if (!el) return;
+
   el.innerHTML = '<div class="spinner">Loading appointments…</div>';
   try {
-    const d = await api('GET', '/api/appointments/hospital?status=' + filterStatus);
+    const url = '/api/appointments/hospital' + (filterStatus && filterStatus !== 'all' ? '?status=' + filterStatus : '');
+    const d = await api('GET', url);
     ALL_APPOINTMENTS = d.appointments || [];
-    renderAppointmentTable(ALL_APPOINTMENTS);
+    renderAppointmentTable(ALL_APPOINTMENTS, elId);
   } catch (e) {
-    el.innerHTML = '<div class="empty">Could not load appointments: ' + e.message + '</div>';
+    el.innerHTML = '<div class="empty">Could not load: ' + e.message + '</div>';
   }
 }
 
 function filterAppointments(status) {
   document.querySelectorAll('.appt-filter-btn').forEach(b =>
     b.classList.toggle('active', b.dataset.status === status));
-  if (status === 'all') {
-    renderAppointmentTable(ALL_APPOINTMENTS);
-  } else {
-    renderAppointmentTable(ALL_APPOINTMENTS.filter(a => a.status === status));
-  }
+  const filtered = status === 'all'
+    ? ALL_APPOINTMENTS
+    : ALL_APPOINTMENTS.filter(a => a.status === status);
+  renderAppointmentTable(filtered, 'apptTableFull');
 }
 
-function renderAppointmentTable(appts) {
-  const el = document.getElementById('apptTable');
+function renderAppointmentTable(appts, elId) {
+  const el = document.getElementById(elId);
   if (!el) return;
-  if (appts.length === 0) { el.innerHTML = '<div class="empty">No appointments found.</div>'; return; }
-
+  if (appts.length === 0) {
+    el.innerHTML = '<div class="empty">No appointments found.</div>';
+    return;
+  }
   el.innerHTML = `<table style="width:100%;border-collapse:collapse;">
-    <thead>
-      <tr style="border-bottom:1px solid var(--border);">
-        <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);font-weight:500;">Token</th>
-        <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);font-weight:500;">Patient</th>
-        <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);font-weight:500;">Department</th>
-        <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);font-weight:500;">Date</th>
-        <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);font-weight:500;">Status</th>
-        <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);font-weight:500;">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${appts.map(a => appointmentTableRow(a)).join('')}
-    </tbody>
+    <thead><tr style="border-bottom:1px solid var(--border);">
+      <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);">Token</th>
+      <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);">Patient</th>
+      <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);">Department</th>
+      <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);">Date</th>
+      <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);">Status</th>
+      <th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(250,247,242,0.35);">Actions</th>
+    </tr></thead>
+    <tbody>${appts.map(a => appointmentRow(a)).join('')}</tbody>
   </table>`;
 }
 
-function appointmentTableRow(a) {
+function appointmentRow(a) {
   const statusColor = { pending:'var(--amber)', confirmed:'var(--green)', completed:'var(--gray)', cancelled:'var(--gray)' };
   const sc = statusColor[a.status] || 'var(--gray)';
   const p  = a.patient || {};
-  const patientName = p.firstName ? p.firstName + ' ' + p.lastName : '—';
-
+  const name = p.firstName ? p.firstName + ' ' + p.lastName : '—';
   const actions = a.status === 'pending'
     ? `<button class="btn-sm red" onclick="updateApptStatus('${a._id}','confirmed')" style="margin-right:4px;">Accept</button>
        <button class="btn-sm" onclick="updateApptStatus('${a._id}','cancelled')" style="color:var(--red);">Reject</button>`
     : a.status === 'confirmed'
     ? `<button class="btn-sm" onclick="updateApptStatus('${a._id}','completed')">Complete</button>`
-    : `<span style="font-size:12px;color:rgba(250,247,242,0.25);">—</span>`;
+    : '<span style="font-size:12px;color:rgba(250,247,242,0.25);">—</span>';
 
-  return `<tr style="border-bottom:1px solid rgba(255,255,255,0.04);" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+  return `<tr style="border-bottom:1px solid rgba(255,255,255,0.04);"
+    onmouseover="this.style.background='rgba(255,255,255,0.02)'"
+    onmouseout="this.style.background='transparent'">
     <td style="padding:12px;font-family:Syne,sans-serif;font-size:13px;font-weight:600;color:var(--red-light);">${a.token}</td>
     <td style="padding:12px;">
-      <div style="font-size:13px;color:var(--cream);">${patientName}</div>
+      <div style="font-size:13px;color:var(--cream);">${name}</div>
       <div style="font-size:11px;color:rgba(250,247,242,0.35);">${p.phone || ''}</div>
     </td>
     <td style="padding:12px;font-size:13px;color:var(--cream);">${a.department}</td>
@@ -86,7 +89,6 @@ async function updateApptStatus(id, status) {
 }
 
 // ─── TOKEN QUEUE ──────────────────────────────────────────────────────────────
-
 async function loadQueue() {
   const el = document.getElementById('queueList');
   if (!el || !window.HOSPITAL) return;
@@ -103,8 +105,7 @@ async function loadQueue() {
           <div style="font-size:12px;color:rgba(250,247,242,0.4);">${a.department} · Est. ${a.estimatedWaitMinutes || 0} min wait</div>
         </div>
         <div style="font-size:12px;font-weight:500;color:${a.status === 'confirmed' ? 'var(--green)' : 'var(--amber)'};">${a.status}</div>
-      </div>
-    `).join('');
+      </div>`).join('');
   } catch (e) {
     el.innerHTML = '<div class="empty">Could not load queue.</div>';
   }

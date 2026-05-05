@@ -18,8 +18,11 @@ async function handleHospLogin() {
     const d = await api('POST', '/api/auth/hospital/login', { email, password: pass }, true);
     saveHospSession(d.token, d.hospital);
     enterHospDashboard();
-  } catch (e) { showError('hLoginError', e.message); }
-  finally { setBusy('hLoginBtn', false, 'Sign In →'); }
+  } catch (e) {
+    showError('hLoginError', e.message);
+  } finally {
+    setBusy('hLoginBtn', false, 'Sign In →');
+  }
 }
 
 async function handleHospRegister() {
@@ -39,14 +42,16 @@ async function handleHospRegister() {
   };
   if (!body.name || !body.email || !body.password || !body.phone)
     return showError('hRegError', 'Name, email, phone and password are required.');
-
   setBusy('hRegBtn', true);
   try {
     const d = await api('POST', '/api/auth/hospital/register', body, true);
     saveHospSession(d.token, d.hospital);
     enterHospDashboard();
-  } catch (e) { showError('hRegError', e.message); }
-  finally { setBusy('hRegBtn', false, 'Register Hospital →'); }
+  } catch (e) {
+    showError('hRegError', e.message);
+  } finally {
+    setBusy('hRegBtn', false, 'Register Hospital →');
+  }
 }
 
 function saveHospSession(token, hospital) {
@@ -69,8 +74,8 @@ function hospLogout() {
   document.getElementById('hAuthScreen').style.display = 'block';
 }
 
-// ─── BOOT ─────────────────────────────────────────────────────────────────────
-(function hospBoot() {
+// ─── BOOT: runs after all scripts are loaded via DOMContentLoaded ─────────────
+document.addEventListener('DOMContentLoaded', function() {
   const t = localStorage.getItem('mq_hosp_token');
   const h = localStorage.getItem('mq_hosp');
   if (t && h) {
@@ -82,4 +87,4 @@ function hospLogout() {
     } catch (_) {}
   }
   document.getElementById('hAuthScreen').style.display = 'block';
-})();
+});

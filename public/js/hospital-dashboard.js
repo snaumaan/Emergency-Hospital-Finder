@@ -16,7 +16,8 @@ function showHospPage(id) {
   const pg = document.getElementById('page-' + id);
   if (pg) pg.classList.add('active');
   document.getElementById('pageTitleBar').textContent = HOSP_PAGE_TITLES[id] || id;
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n =>
+    n.classList.toggle('active', n.dataset.page === id));
   if (id === 'appointments') loadAppointments();
   if (id === 'queue')        loadQueue();
   if (id === 'beds')         loadBeds();

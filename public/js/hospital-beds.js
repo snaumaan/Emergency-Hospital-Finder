@@ -17,19 +17,34 @@ function renderBeds(beds) {
   const el = document.getElementById('bedsGrid');
   if (!el) return;
   const info = {
-    general:   { label: 'General Beds',  icon: '🛏️', color: 'var(--blue)'  },
-    icu:       { label: 'ICU Beds',       icon: '💉', color: 'var(--amber)' },
-    emergency: { label: 'Emergency Beds', icon: '🚨', color: 'var(--red)'   }
+    general:   {
+      label: 'General Beds',
+      color: 'var(--blue)',
+      bg: 'rgba(59,130,246,0.12)',
+      svg: '<svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>'
+    },
+    icu:       {
+      label: 'ICU Beds',
+      color: 'var(--amber)',
+      bg: 'rgba(245,158,11,0.12)',
+      svg: '<svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
+    },
+    emergency: {
+      label: 'Emergency Beds',
+      color: 'var(--red-light)',
+      bg: 'rgba(232,25,44,0.12)',
+      svg: '<svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+    }
   };
   el.innerHTML = beds.map(b => {
-    const i   = info[b.type] || { label: b.type, icon: '🛏️', color: 'var(--gray)' };
+    const i   = info[b.type] || { label: b.type, color: 'var(--gray)', bg: 'rgba(107,114,128,0.12)', svg: info.general.svg };
     const pct = b.total > 0 ? Math.round((b.available / b.total) * 100) : 0;
     return `<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-        <div style="font-size:24px;">${i.icon}</div>
+        <div class="icon-badge" style="background:${i.bg};color:${i.color};">${i.svg}</div>
         <div>
           <div style="font-family:Syne,sans-serif;font-size:15px;font-weight:600;color:var(--white);">${i.label}</div>
-          <div style="font-size:12px;color:rgba(250,247,242,0.35);">${b.available} of ${b.total} available</div>
+          <div style="font-size:12px;color:rgba(250,247,242,0.4);">${b.available} of ${b.total} available</div>
         </div>
       </div>
       <div style="background:rgba(255,255,255,0.06);border-radius:4px;height:6px;margin-bottom:16px;overflow:hidden;">
@@ -69,19 +84,21 @@ function renderDepartments() {
   el.innerHTML = depts.map(d => `
     <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;align-items:center;justify-content:space-between;">
       <div style="display:flex;align-items:center;gap:12px;">
-        <div style="font-size:24px;">${d.icon || '🏥'}</div>
+        <div class="icon-badge" style="background:rgba(232,25,44,0.1);color:var(--red-light);">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </div>
         <div>
           <div style="font-family:Syne,sans-serif;font-size:14px;font-weight:600;color:var(--white);">${d.name}</div>
-          <div style="font-size:12px;color:rgba(250,247,242,0.35);">${d.headDoctor || '—'} · ${d.doctorCount || 0} doctors</div>
+          <div style="font-size:12px;color:rgba(250,247,242,0.4);">${d.headDoctor || '—'} · ${d.doctorCount || 0} doctors</div>
         </div>
       </div>
-      <button class="btn-sm" onclick="deleteDepartment('${d._id}')" style="color:var(--red);border-color:rgba(232,25,44,0.2);">Remove</button>
+      <button class="btn-sm" onclick="deleteDepartment('${d._id}')" style="color:var(--red-light);border-color:rgba(232,25,44,0.22);">Remove</button>
     </div>`).join('');
 }
 
 async function addDepartment() {
   const name        = document.getElementById('newDeptName')?.value.trim();
-  const icon        = document.getElementById('newDeptIcon')?.value.trim() || '🏥';
+  const icon        = '';
   const headDoctor  = document.getElementById('newDeptHead')?.value.trim();
   const doctorCount = parseInt(document.getElementById('newDeptCount')?.value) || 1;
   if (!name) return showError('deptError', 'Department name is required.');

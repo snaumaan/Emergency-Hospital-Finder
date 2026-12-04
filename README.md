@@ -141,7 +141,7 @@ node index.js
 * Doctor scheduling
 
 ## Author
-
+ * Syed Naumaan
 Built as an academic / portfolio healthcare management project.
 
 ## License

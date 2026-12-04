@@ -42,7 +42,10 @@ function appointmentRow(a) {
       <div>
         <div style="font-family:Syne,sans-serif;font-size:18px;font-weight:800;color:var(--red);letter-spacing:-0.5px;">${a.token}</div>
         <div style="font-size:13px;font-weight:500;color:var(--white);margin-top:2px;">${hospName}</div>
-        <div style="font-size:12px;color:rgba(250,247,242,0.4);">📍 ${hospArea}</div>
+        <div style="font-size:12px;color:rgba(250,247,242,0.45);display:flex;align-items:center;gap:5px;margin-top:2px;">
+          <svg class="svg-icon" style="width:12px;height:12px;color:var(--red-light);" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>${hospArea}</span>
+        </div>
       </div>
       <div style="background:${sbg};border:1px solid ${sc};padding:4px 12px;border-radius:100px;font-size:12px;font-weight:500;color:${sc};text-transform:capitalize;">${a.status}</div>
     </div>
@@ -61,13 +64,13 @@ function appointmentRow(a) {
       </div>
     </div>
     ${a.status === 'confirmed' ? `
-    <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:6px;padding:10px;font-size:12px;color:rgba(250,247,242,0.5);">
-      ✅ Confirmed · Est. wait: <strong style="color:var(--green);">${a.estimatedWaitMinutes || 0} min</strong>
-      ${a.hospital && a.hospital.phone ? ' · 📞 ' + a.hospital.phone : ''}
+    <div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.18);border-radius:8px;padding:10px 12px;font-size:12px;color:rgba(250,247,242,0.65);display:flex;align-items:center;gap:8px;">
+      <svg class="svg-icon" style="width:14px;height:14px;color:var(--green);" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      <span>Confirmed · Est. wait: <strong style="color:var(--green);">${a.estimatedWaitMinutes || 0} min</strong>${a.hospital && a.hospital.phone ? ' · ' + a.hospital.phone : ''}</span>
     </div>` : ''}
     ${a.status === 'cancelled' && a.cancelReason ? `
-    <div style="background:rgba(107,114,128,0.06);border:1px solid rgba(107,114,128,0.15);border-radius:6px;padding:10px;font-size:12px;color:rgba(250,247,242,0.4);">
-      ❌ Cancelled: ${a.cancelReason}
+    <div style="background:rgba(107,114,128,0.07);border:1px solid rgba(107,114,128,0.18);border-radius:8px;padding:10px 12px;font-size:12px;color:rgba(250,247,242,0.5);">
+      Cancelled: ${a.cancelReason}
     </div>` : ''}
   </div>`;
 }

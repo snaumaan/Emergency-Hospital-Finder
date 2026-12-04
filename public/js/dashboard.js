@@ -15,7 +15,8 @@ function showPage(id) {
   const pg = document.getElementById('page-' + id);
   if (pg) pg.classList.add('active');
   document.getElementById('pageTitleBar').textContent = PAGE_TITLES[id] || id;
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n =>
+    n.classList.toggle('active', n.dataset.page === id));
 
   // Trigger page-specific loaders
   if (id === 'appointments') loadMyAppointments();
@@ -36,7 +37,7 @@ function populateUI() {
   const blood = (USER.emergencyProfile && USER.emergencyProfile.bloodGroup) || '—';
   document.getElementById('sidebarName').textContent  = name;
   document.getElementById('topbarUser').textContent   = name;
-  document.getElementById('welcomeMsg').textContent   = greeting() + ', ' + USER.firstName + ' 👋';
+  document.getElementById('welcomeMsg').textContent   = greeting() + ', ' + USER.firstName;
   document.getElementById('overviewBlood').textContent = blood;
   document.getElementById('st4').textContent           = blood;
 

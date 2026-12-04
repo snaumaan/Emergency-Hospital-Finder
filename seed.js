@@ -1,4 +1,5 @@
 require('dotenv').config();
+require('dns').setServers(['8.8.8.8', '1.1.1.1']);
 const mongoose = require('mongoose');
 const Hospital = require('./models/Hospital');
 const User     = require('./models/User');
@@ -106,7 +107,7 @@ async function seed() {
     await Hospital.deleteMany({});
     await User.deleteMany({ email: DEMO_USER.email });
     console.log('🗑️   Cleared existing seed data');
-    const hospitals = await Hospital.insertMany(HOSPITALS);
+    const hospitals = await Hospital.create(HOSPITALS);
     console.log(`🏥  Inserted ${hospitals.length} hospitals`);
     const user = await User.create(DEMO_USER);
     console.log(`👤  Demo patient: ${user.email} / Demo@1234`);

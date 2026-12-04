@@ -50,7 +50,10 @@ function hospitalCard(h) {
     <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
       <div>
         <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700;color:var(--white);margin-bottom:4px;">${h.name}</div>
-        <div style="font-size:12px;color:rgba(250,247,242,0.4);">📍 ${h.address && h.address.area || ''} ${dist ? '· ' + dist : ''}</div>
+        <div style="font-size:12px;color:rgba(250,247,242,0.45);display:flex;align-items:center;gap:5px;">
+          <svg class="svg-icon" style="width:13px;height:13px;color:var(--red-light);" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>${h.address && h.address.area || ''}${dist ? ' · ' + dist : ''}</span>
+        </div>
       </div>
       <div style="font-size:12px;background:rgba(232,25,44,0.1);border:1px solid rgba(232,25,44,0.2);padding:4px 10px;border-radius:100px;color:var(--red-light);white-space:nowrap;">
         ${h.hospitalType || ''}
@@ -61,16 +64,16 @@ function hospitalCard(h) {
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
       <div style="background:rgba(255,255,255,0.03);border-radius:6px;padding:8px;text-align:center;">
-        <div style="font-size:10px;color:rgba(250,247,242,0.3);margin-bottom:2px;">General</div>
-        <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700;color:var(--white);">${erBed != null ? erBed : '—'}</div>
+        <div style="font-size:10px;color:rgba(250,247,242,0.35);margin-bottom:2px;">General</div>
+        <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700;color:var(--white);">${genBed != null ? genBed : '—'}</div>
       </div>
       <div style="background:rgba(255,255,255,0.03);border-radius:6px;padding:8px;text-align:center;">
-        <div style="font-size:10px;color:rgba(250,247,242,0.3);margin-bottom:2px;">ICU</div>
+        <div style="font-size:10px;color:rgba(250,247,242,0.35);margin-bottom:2px;">ICU</div>
         <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700;color:var(--blue);">${icuBed != null ? icuBed : '—'}</div>
       </div>
       <div style="background:rgba(255,255,255,0.03);border-radius:6px;padding:8px;text-align:center;">
-        <div style="font-size:10px;color:rgba(250,247,242,0.3);margin-bottom:2px;">ER</div>
-        <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700;color:var(--red);">${genBed != null ? genBed : '—'}</div>
+        <div style="font-size:10px;color:rgba(250,247,242,0.35);margin-bottom:2px;">ER</div>
+        <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700;color:var(--red-light);">${erBed != null ? erBed : '—'}</div>
       </div>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -106,7 +109,7 @@ async function openBooking(hospitalId) {
     document.getElementById('mHospSub').textContent  = (h.address && h.address.area || '') + ' · ' + (h.hospitalType || '');
     const deptSel = document.getElementById('mDept');
     deptSel.innerHTML = (h.departments || [])
-      .map(dep => `<option value="${dep.name}">${dep.icon || ''} ${dep.name}</option>`)
+      .map(dep => `<option value="${dep.name}">${dep.name}</option>`)
       .join('');
     if (!deptSel.options.length) deptSel.innerHTML = '<option>General</option>';
   } catch (e) {
